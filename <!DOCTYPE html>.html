@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WellTrack — Your Wellness Dashboard</title>
+<meta name="claude:search" content="A personal wellness tracker with a name login. Log sleep, water, exercise and mood; entries auto-save and are kept for a year. Shows a daily score ring, streaks, history and trend charts in a dark dashboard style, like a habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1220;--bg2:#111830;--panel:#161F33;--panel2:#1C2740;--line:#243050;--text:#EAF0FA;--muted:#8B96AE;--green:#4ADE9E;--blue:#5B9DEF;--amber:#F5B94B;--rose:#F0708D;--violet:#8B7CF6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{margin:0;padding:0;box-sizing:inherit}
+body{background:var(--bg);color:var(--text);font-family:'Karla',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:-300px;left:40%;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#4ADE9E14,transparent 65%);pointer-events:none}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh;position:relative;z-index:1}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+aside{background:var(--bg2);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+@media(max-width:860px){aside{height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:12px 14px;z-index:30;gap:8px}.side-label,.profile{display:none!important}}
+.logo{font-family:'Sora',sans-serif;font-weight:800;font-size:19px;padding:0 10px 22px;white-space:nowrap}
+@media(max-width:860px){.logo{padding:0 8px}}
+.logo i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 12px var(--green)}
+.side-label{font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase;padding:14px 10px 8px}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--muted);font-family:inherit;font-size:14.5px;font-weight:500;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left;white-space:nowrap}
+.nav-btn:hover{color:var(--text);background:#ffffff08}
+.nav-btn.active{background:linear-gradient(90deg,#4ADE9E1E,#4ADE9E08);color:var(--green);font-weight:700;box-shadow:inset 2px 0 0 var(--green)}
+.nav-btn .ic{width:20px;text-align:center}
+.profile{margin-top:auto;display:flex;gap:11px;align-items:center;padding:12px 10px;border-top:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:#08131C;flex:none}
+.profile b{font-size:14px;display:block}
+.profile span{font-size:12px;color:var(--muted)}
+.out{background:none;border:none;color:var(--green);font:700 12px inherit;font-family:inherit;cursor:pointer;padding:2px 0}
+main{padding:34px clamp(18px,4vw,44px) 80px;max-width:1160px;width:100%}
+.view{display:none}.view.on{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.topbar h1{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,30px)}
+.topbar p{color:var(--muted);margin-top:5px;font-size:14.5px}
+.datechip{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13px;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;gap:34px;align-items:center;flex-wrap:wrap;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue),var(--violet),var(--rose))}
+.ring-wrap{width:168px;height:168px;position:relative;flex:none;margin:0 auto}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num b{font-family:'Sora',sans-serif;font-weight:800;font-size:40px}
+.ring-num span{font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:3px}
+.hero-info{flex:1;min-width:250px}
+.hero-info h2{font-family:'Sora',sans-serif;font-size:20px}
+.hero-info>p{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6;max-width:560px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{background:#0F1628;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:104px}
+.chip b{font-family:'Sora',sans-serif;font-size:19px;display:block}
+.chip span{font-size:12px;color:var(--muted)}
+.chip i{display:block;width:22px;height:3px;border-radius:2px;margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+@media(max-width:1020px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--ac)}
+.card .head{display:flex;justify-content:space-between;align-items:center}
+.card .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--ac-t)}
+.card .pct{font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--ac)}
+.card .val{font-family:'Sora',sans-serif;font-weight:800;font-size:30px;margin-top:14px}
+.card .val small{font-size:13px;color:var(--muted);font-weight:600;margin-left:4px}
+.card .lbl{color:var(--muted);font-size:13.5px;margin-top:3px}
+.card .bar{height:6px;background:#0F1628;border-radius:3px;margin-top:14px;overflow:hidden}
+.card .bar i{display:block;height:100%;border-radius:3px;background:var(--ac);width:0;transition:width .8s}
+.card .goal{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-top:7px}
+.c-sleep{--ac:var(--violet);--ac-t:#8B7CF61F}.c-water{--ac:var(--blue);--ac-t:#5B9DEF1F}.c-ex{--ac:var(--amber);--ac-t:#F5B94B1F}.c-mood{--ac:var(--rose);--ac-t:#F0708D1F}
+.duo{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.panel h3{font-family:'Sora',sans-serif;font-size:16px}
+.link{background:none;border:none;color:var(--green);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.streak-days{display:flex;gap:8px;flex-wrap:wrap}
+.sday{flex:1;min-width:38px;text-align:center;padding:12px 4px;border-radius:10px;background:#0F1628;border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700}
+.sday.hit{background:linear-gradient(160deg,#4ADE9E22,#4ADE9E0A);border-color:#4ADE9E55;color:var(--green)}
+.sday .fl{font-size:15px;display:block;margin-bottom:4px}
+.streak-note{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:16px}
+.streak-note b{color:var(--green);font-family:'Sora',sans-serif;font-size:18px}
+.log-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.log-grid{grid-template-columns:1fr}}
+.log-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.log-card h3{font-family:'Sora',sans-serif;font-size:15px;display:flex;align-items:center;gap:10px}
+.log-card h3 .ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.big-val{font-family:'Sora',sans-serif;font-weight:800;font-size:34px;margin:18px 0 6px;text-align:center}
+.big-val small{font-size:14px;color:var(--muted)}
+input[type=range]{width:100%;height:30px;cursor:pointer}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}
+.stepper button{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:#0F1628;color:var(--text);font-size:24px;cursor:pointer}
+.stepper button:hover{border-color:var(--blue);color:var(--blue)}
+.mood-row{display:flex;gap:8px;margin-top:16px}
+.mood-b{flex:1;font-size:26px;padding:13px 0;background:#0F1628;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:56px}
+.mood-b.sel{background:#F0708D22;border-color:var(--rose);box-shadow:0 0 16px #F0708D33}
+.save-row{margin-top:18px;text-align:center}
+.save-note{color:var(--muted);font-size:13px;margin-bottom:12px;min-height:18px}
+.save-note.ok{color:var(--green)}
+.btn{background:linear-gradient(90deg,var(--green),#37C489);color:#06231A;border:none;font-family:'Sora',sans-serif;font-weight:800;font-size:15px;padding:16px 42px;border-radius:12px;cursor:pointer;min-height:52px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rng-note{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.chart-svg{width:100%;height:auto}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.h-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:10px;flex-wrap:wrap}
+.h-row .d{font-family:'Sora',sans-serif;font-weight:700;font-size:14px;min-width:110px}
+.h-row .stats{color:var(--muted);font-size:13.5px}
+.h-row .sc{font-family:'Sora',sans-serif;font-weight:800;font-size:17px;padding:6px 14px;border-radius:10px}
+.tips{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.tip .e{font-size:26px}
+.tip h3{font-family:'Sora',sans-serif;font-size:15.5px;margin-top:10px}
+.tip p{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6}
+/* login */
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#login.hide{display:none}
+.lbox{width:100%;max-width:400px;background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:34px 28px;text-align:center}
+.lbox .logo{padding:0 0 10px;font-size:24px}
+.lbox p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-bottom:22px}
+.lbox input[type=text]{width:100%;background:#0F1628;border:1px solid var(--line);border-radius:12px;color:var(--text);font:600 16px 'Karla',sans-serif;padding:15px 16px;margin-bottom:14px;text-align:center}
+.lbox .btn{width:100%;padding:16px 0}
+.lerr{color:var(--rose);font-size:13px;min-height:18px;margin-bottom:8px}
+.known{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.known span{display:block;font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.known button{background:#0F1628;border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:14px;padding:9px 16px;border-radius:20px;margin:3px;cursor:pointer;min-height:40px}
+.known button:hover{border-color:var(--green);color:var(--green)}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid #4ADE9E66;font-family:'Sora',sans-serif;font-size:13.5px;font-weight:700;padding:14px 24px;border-radius:12px;opacity:0;pointer-events:none;transition:all .25s;z-index:80;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lbox">
+    <div class="logo"><i></i>WellTrack</div>
+    <p>Enter your name to open your dashboard. Everything you log is saved automatically and kept for a full year.</p>
+    <input type="text" id="l-name" maxlength="30" placeholder="Your name" autocomplete="given-name" aria-label="Your name">
+    <div class="lerr" id="l-err" role="alert"></div>
+    <button class="btn" onclick="doLogin()">CONTINUE →</button>
+    <div class="known" id="known" style="display:none"><span>Welcome back</span><div id="known-list"></div></div>
+  </div>
+</div>
+
+<div class="app">
+  <aside>
+    <div class="logo"><i></i>WellTrack</div>
+    <div class="side-label">Main</div>
+    <button class="nav-btn active" data-v="dash" onclick="go('dash')"><span class="ic">📊</span>Dashboard</button>
+    <button class="nav-btn" data-v="log" onclick="go('log')"><span class="ic">✏️</span>Log Today</button>
+    <button class="nav-btn" data-v="hist" onclick="go('hist')"><span class="ic">🗓️</span>History</button>
+    <button class="nav-btn" data-v="trend" onclick="go('trend')"><span class="ic">📈</span>Trends</button>
+    <div class="side-label">More</div>
+    <button class="nav-btn" data-v="tips" onclick="go('tips')"><span class="ic">💡</span>Wellness Tips</button>
+    <button class="nav-btn" onclick="logout()" style="margin-left:0"><span class="ic">🚪</span>Switch user</button>
+    <div class="profile">
+      <div class="avatar" id="avatar">–</div>
+      <div><b id="p-name">–</b><span id="p-sub">Auto-saved</span></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="view on" id="v-dash">
+      <div class="topbar">
+        <div><h1 id="greet">Hello 👋</h1><p>Here’s your wellness overview for today.</p></div>
+        <div class="datechip" id="datechip"></div>
+      </div>
+      <div class="hero">
+        <div class="ring-wrap">
+          <svg width="168" height="168" viewBox="0 0 168 168">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ADE9E"/><stop offset="100%" stop-color="#5B9DEF"/></linearGradient></defs>
+            <circle cx="84" cy="84" r="72" fill="none" stroke="#0F1628" stroke-width="13"/>
+            <circle id="ring" cx="84" cy="84" r="72" fill="none" stroke="url(#rg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4" style="transition:stroke-dashoffset 1s"/>
+          </svg>
+          <div class="ring-num"><b id="score-n">0%</b><span>DAILY SCORE</span></div>
+        </div>
+        <div class="hero-info">
+          <h2>Today’s Wellness Score</h2>
+          <p>Your score updates automatically from what you log — sleep, hydration, exercise, and mood contribute equally. <span id="score-msg"></span></p>
+          <div class="chips">
+            <div class="chip"><i style="background:var(--violet)"></i><b id="ch-sleep">–</b><span>hrs sleep</span></div>
+            <div class="chip"><i style="background:var(--blue)"></i><b id="ch-water">–</b><span>glasses water</span></div>
+            <div class="chip"><i style="background:var(--amber)"></i><b id="ch-ex">–</b><span>min exercise</span></div>
+            <div class="chip"><i style="background:var(--rose)"></i><b id="ch-mood">–</b><span>mood</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card c-sleep"><div class="head"><div class="ico">😴</div><div class="pct" id="p-sleep">0%</div></div><div class="val" id="v-sleep">0<small>hrs</small></div><div class="lbl">Sleep Last Night</div><div class="bar"><i id="b-sleep"></i></div><div class="goal"><span>0</span><span>Goal: 8 hrs</span></div></div>
+        <div class="card c-water"><div class="head"><div class="ico">💧</div><div class="pct" id="p-water">0%</div></div><div class="val" id="v-water">0<small>gl</small></div><div class="lbl">Water Intake</div><div class="bar"><i id="b-water"></i></div><div class="goal"><span>0</span><span>Goal: 8 gl</span></div></div>
+        <div class="card c-ex"><div class="head"><div class="ico">🏃</div><div class="pct" id="p-ex">0%</div></div><div class="val" id="v-ex">0<small>min</small></div><div class="lbl">Exercise</div><div class="bar"><i id="b-ex"></i></div><div class="goal"><span>0</span><span>Goal: 30 min</span></div></div>
+        <div class="card c-mood"><div class="head"><div class="ico">😊</div><div class="pct" id="p-mood">–</div></div><div class="val" id="v-mood">–</div><div class="lbl">Mood Today</div><div class="bar"><i id="b-mood"></i></div><div class="goal"><span>Low</span><span>High</span></div></div>
+      </div>
+      <div class="duo">
+        <div class="panel"><div class="p-head"><h3>Weekly Sleep</h3><button class="link" onclick="go('trend')">View all →</button></div><svg id="sleep-chart" class="chart-svg" viewBox="0 0 560 190"></svg></div>
+        <div class="panel"><div class="p-head"><h3>7-Day Streak</h3></div><div class="streak-days" id="streak-days"></div><p class="streak-note" id="streak-note"></p></div>
+      </div>
+    </div>
+
+    <div class="view" id="v-log">
+      <div class="topbar"><div><h1>Log today ✏️</h1><p>Move the sliders and tap your mood — it saves automatically.</p></div><div class="datechip" id="datechip2"></div></div>
+      <div class="log-grid">
+        <div class="log-card"><h3><span class="ico" style="background:#8B7CF61F">😴</span>Sleep last night</h3><div class="big-val" style="color:var(--violet)"><span id="l-sleep-v">7.0</span><small> hrs</small></div><input type="range" id="l-sleep" min="0" max="12" step="0.5" value="7" oninput="logShow(1)" style="accent-color:#8B7CF6"><div class="rng-note"><span>0h</span><span>12h</span></div></div>
+        <div class="log-card"><h3><span class="ico" style="background:#5B9DEF1F">💧</span>Water</h3><div class="big-val" style="color:var(--blue)"><span id="l-water-v">0</span><small> glasses</small></div><div class="stepper"><button onclick="waterStep(-1)" aria-label="One less glass">−</button><button onclick="waterStep(1)" aria-label="One more glass">+</button></div></div>
+        <div class="log-card"><h3><span class="ico" style="background:#F5B94B1F">🏃</span>Exercise</h3><div class="big-val" style="color:var(--amber)"><span id="l-ex-v">0</span><small> min</small></div><input type="range" id="l-ex" min="0" max="120" step="5" value="0" oninput="logShow(1)" style="accent-color:#F5B94B"><div class="rng-note"><span>0</span><span>120 min</span></div></div>
+        <div class="log-card"><h3><span class="ico" style="background:#F0708D1F">😊</span>Mood</h3><div class="mood-row" id="mood-row"></div></div>
+      </div>
+      <div class="save-row"><div class="save-note" id="save-note"></div><button class="btn" onclick="finish()">DONE ✓</button></div>
+    </div>
+
+    <div class="view" id="v-hist"><div class="topbar"><div><h1>History 🗓️</h1><p>Every day you’ve logged this year, most recent first.</p></div></div><div id="hist-list"></div></div>
+
+    <div class="view" id="v-trend">
+      <div class="topbar"><div><h1>Trends 📈</h1><p>Your last 7 days at a glance.</p></div></div>
+      <div class="panel"><div class="p-head"><h3>Daily score</h3></div><svg id="score-chart" class="chart-svg" viewBox="0 0 720 210"></svg></div>
+      <div class="panel" style="margin-top:14px"><div class="p-head"><h3>Habits combined</h3></div>
+        <div class="legend"><span><i style="background:var(--violet)"></i>Sleep (hrs)</span><span><i style="background:var(--blue)"></i>Water (gl)</span><span><i style="background:var(--amber)"></i>Exercise (÷10 min)</span></div>
+        <svg id="multi-chart" class="chart-svg" viewBox="0 0 720 210"></svg></div>
+    </div>
+
+    <div class="view" id="v-tips">
+      <div class="topbar"><div><h1>Wellness tips 💡</h1><p>The boring fundamentals — because they’re what actually work.</p></div></div>
+      <div class="tips">
+        <div class="tip"><div class="e">🛌</div><h3>Protect the first hour of sleep</h3><p>A consistent bedtime matters more than a perfect one. Same time every night beats occasional long sleeps.</p></div>
+        <div class="tip"><div class="e">🚶</div><h3>Movement snacks count</h3><p>Three 10-minute walks give you most of the benefit of one 30-minute session.</p></div>
+        <div class="tip"><div class="e">💧</div><h3>Front-load your water</h3><p>A glass when you wake up and one before each meal puts you at 4 of 8 on autopilot.</p></div>
+        <div class="tip"><div class="e">🍽️</div><h3>Add, don’t subtract</h3><p>Add a vegetable or protein to what you already eat. Positive goals stick better than restrictions.</p></div>
+        <div class="tip"><div class="e">🧠</div><h3>Mood follows motion</h3><p>On low days, five minutes of easy activity usually shifts your state — motivation follows action.</p></div>
+        <div class="tip"><div class="e">🔥</div><h3>Never miss twice</h3><p>Missing one day is rest. Missing two starts a new pattern. Always come back.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const MOODS=['😞','😕','😐','🙂','😄'], KEEP_DAYS=365, KEY='welltrack:v2';
+const $=id=>document.getElementById(id);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayKey=iso(new Date());
+let db={last:null,users:{}}, user=null, today=null, selMood=0, memOnly=false;
+
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.users)db=d;}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true;}catch(e){return false;}}
+
+const pct=(v,g)=>Math.min(100,Math.round((v||0)/g*100));
+const scoreOf=d=>d?Math.round([pct(d.sleep,8),pct(d.water,8),pct(d.ex,30),d.mood?d.mood/5*100:0].reduce((a,b)=>a+b)/4):0;
+const scoreColor=s=>s>=75?'#4ADE9E':s>=45?'#F5B94B':'#F0708D';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function confetti(){const c=['#4ADE9E','#5B9DEF','#F5B94B','#F0708D','#8B7CF6'];for(let i=0;i<70;i++){const e=document.createElement('div');e.className='confetti';e.style.left=Math.random()*100+'vw';e.style.background=c[i%5];e.style.animationDuration=(2.2+Math.random()*1.8)+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4600);}}
+function countUp(el,target){const s=performance.now();(function f(t){const p=Math.min(1,(t-s)/800);el.textContent=Math.round(target*(1-Math.pow(1-p,3)))+'%';if(p<1)requestAnimationFrame(f);})(s);}
+
+/* ---------- login ---------- */
+function renderKnown(){
+  const names=Object.values(db.users).map(u=>u.name);
+  $('known').style.display=names.length?'block':'none';
+  $('known-list').innerHTML=names.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  document.querySelectorAll('#known-list button').forEach(b=>b.onclick=()=>login(b.dataset.n));
+}
+function doLogin(){
+  const n=$('l-name').value.trim().replace(/\s+/g,' ');
+  if(!n){$('l-err').textContent='Please enter your name.';return;}
+  login(n);
+}
+function login(name){
+  const key=name.toLowerCase();
+  const u=db.users[key]||(db.users[key]={name,created:todayKey,days:{}});
+  // keep one year of data: drop anything older than 365 days
+  const cut=new Date();cut.setDate(cut.getDate()-KEEP_DAYS);const cutKey=iso(cut);
+  Object.keys(u.days).forEach(k=>{if(k<cutKey)delete u.days[k];});
+  db.last=key;user=u;
+  memOnly=!persist();
+  today=u.days[todayKey]||{sleep:0,water:0,ex:0,mood:0};
+  selMood=today.mood||0;
+  const first=u.name.split(' ')[0];
+  $('avatar').textContent=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('p-name').textContent=u.name;
+  $('p-sub').textContent=memOnly?'Not saving (storage off)':'Auto-saved · '+new Date().getFullYear();
+  $('l-sleep').value=today.sleep||7;$('l-ex').value=today.ex||0;$('l-water-v').textContent=today.water||0;
+  logShow();renderMoods();
+  $('login').classList.add('hide');
+  go('dash');
+  if(memOnly)toast('Storage is blocked here, so progress won’t be kept after closing.');
+}
+function logout(){
+  db.last=null;persist();user=null;
+  $('l-name').value='';$('l-err').textContent='';
+  renderKnown();$('login').classList.remove('hide');$('l-name').focus();
+}
+$('l-name').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+/* ---------- navigation ---------- */
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  $('v-'+v).classList.add('on');
+  document.querySelectorAll('.nav-btn[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  if(v==='dash')renderDash();if(v==='hist')renderHist();if(v==='trend')renderTrends();
+  window.scrollTo({top:0});
+}
+
+/* ---------- autosave ---------- */
+let noteT;
+function autosave(){
+  if(!user)return;
+  today={sleep:+$('l-sleep').value,water:+$('l-water-v').textContent,ex:+$('l-ex').value,mood:selMood};
+  user.days[todayKey]=today;
+  const ok=persist();
+  const n=$('save-note');n.className='save-note'+(ok?' ok':'');
+  n.textContent=ok?'✓ Auto-saved · score '+scoreOf(today)+'%':'Couldn’t save — storage is blocked in this browser';
+  clearTimeout(noteT);noteT=setTimeout(()=>{n.textContent='';},2500);
+}
+function finish(){
+  autosave();
+  const s=scoreOf(today);
+  go('dash');
+  toast(s===100?'PERFECT DAY — 100%! 🏆':'Saved — today’s score is '+s+'% ✓');
+  if(s>=75)confetti();
+}
+
+/* ---------- log view ---------- */
+function renderMoods(){
+  $('mood-row').innerHTML=MOODS.map((m,i)=>`<button class="mood-b ${selMood===i+1?'sel':''}" aria-label="Mood ${i+1} of 5" onclick="selMood=${i+1};renderMoods();autosave()">${m}</button>`).join('');
+}
+function logShow(save){
+  $('l-sleep-v').textContent=(+$('l-sleep').value).toFixed(1);
+  $('l-ex-v').textContent=$('l-ex').value;
+  if(save)autosave();
+}
+function waterStep(n){const e=$('l-water-v');e.textContent=Math.max(0,Math.min(15,+e.textContent+n));autosave();}
+
+/* ---------- dashboard ---------- */
+function last7(){
+  const out=[];
+  for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const key=iso(dt);
+    out.push({key,label:dt.toLocaleDateString(undefined,{weekday:'short'}),d:key===todayKey?today:user.days[key]});}
+  return out;
+}
+function renderDash(){
+  if(!user)return;
+  const h=new Date().getHours();
+  $('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+user.name.split(' ')[0]+' 👋';
+  const s=scoreOf(today);
+  $('ring').style.strokeDashoffset=452.4*(1-s/100);
+  countUp($('score-n'),s);
+  $('score-msg').textContent=s===0?'Log your first entry to get started →':s<45?'Slow start — one glass of water moves the needle.':s<75?'Solid day building. Keep stacking.':s<100?'Excellent day — nearly perfect!':'Perfect score. Legendary. 🏆';
+  $('ch-sleep').textContent=today.sleep||'–';$('ch-water').textContent=today.water||'–';$('ch-ex').textContent=today.ex||'–';$('ch-mood').textContent=today.mood?MOODS[today.mood-1]:'–';
+  [['sleep','hrs',8],['water','gl',8],['ex','min',30]].forEach(([k,u,g])=>{
+    $('v-'+k).innerHTML=(today[k]||0)+'<small>'+u+'</small>';$('p-'+k).textContent=pct(today[k],g)+'%';$('b-'+k).style.width=pct(today[k],g)+'%';});
+  $('v-mood').textContent=today.mood?MOODS[today.mood-1]:'–';
+  $('p-mood').textContent=today.mood?['Low','Meh','OK','Good','High'][today.mood-1]:'–';
+  $('b-mood').style.width=(today.mood?today.mood/5*100:0)+'%';
+
+  const wk=last7(),W=560,H=190,pad=36,y0=H-32,step=(W-pad-14)/7;let out='',path='';
+  [0,4,8,12].forEach(v=>{const y=y0-(H-70)*v/12;out+=`<line x1="${pad}" y1="${y}" x2="${W-14}" y2="${y}" stroke="#243050" stroke-dasharray="3 4"/><text x="${pad-8}" y="${y+4}" fill="#8B96AE" font-size="10" text-anchor="end">${v}</text>`;});
+  wk.forEach((w,i)=>{const v=w.d?w.d.sleep:0,x=pad+step*i+step/2,y=y0-(H-70)*Math.min(v,12)/12;path+=(i?'L':'M')+x+' '+y+' ';
+    out+=`<text x="${x}" y="${H-8}" fill="${i===6?'#4ADE9E':'#8B96AE'}" font-size="11" text-anchor="middle" font-weight="700">${i===6?'Today':w.label}</text>`;});
+  out+=`<path d="${path}" fill="none" stroke="#8B7CF6" stroke-width="2.5" stroke-linejoin="round"/>`;
+  wk.forEach((w,i)=>{const v=w.d?w.d.sleep:0,x=pad+step*i+step/2,y=y0-(H-70)*Math.min(v,12)/12;
+    out+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#8B7CF6" stroke="#161F33" stroke-width="2"/><text x="${x}" y="${y-10}" fill="#EAF0FA" font-size="10" text-anchor="middle" font-weight="700">${v||''}</text>`;});
+  $('sleep-chart').innerHTML=out;
+
+  let streak=0;const hits=wk.map(w=>scoreOf(w.d)>=40);
+  for(let i=6;i>=0;i--){if(hits[i])streak++;else break;}
+  $('streak-days').innerHTML=wk.map((w,i)=>`<div class="sday ${hits[i]?'hit':''}"><span class="fl">${hits[i]?'🔥':'·'}</span>${i===6?'Today':w.label}</div>`).join('');
+  $('streak-note').innerHTML=streak===0?'Log today with a score of 40%+ to start a streak.':`<b>${streak}-day streak!</b> Keep logging daily to maintain it.`;
+}
+
+/* ---------- history & trends ---------- */
+function renderHist(){
+  const keys=Object.keys(user.days).sort().reverse();
+  $('hist-list').innerHTML=keys.length?keys.map(k=>{
+    const d=user.days[k],s=scoreOf(d),c=scoreColor(s);
+    const label=k===todayKey?'Today':new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    return `<div class="h-row"><span class="d">${label}</span><span class="stats">😴 ${d.sleep}h · 💧 ${d.water} gl · 🏃 ${d.ex} min · ${d.mood?MOODS[d.mood-1]:'–'}</span><span class="sc" style="color:${c};background:${c}1A">${s}%</span></div>`;
+  }).join(''):'<div class="panel" style="text-align:center;color:var(--muted)">Nothing logged yet — head to Log Today.</div>';
+}
+function lineChart(id,series,maxV,showVal){
+  const W=720,H=210,pad=38,y0=H-32,step=(W-pad-14)/7,wk=last7();let out='';
+  [0,.25,.5,.75,1].forEach(f=>{const y=y0-(H-70)*f;out+=`<line x1="${pad}" y1="${y}" x2="${W-14}" y2="${y}" stroke="#243050" stroke-dasharray="3 4"/><text x="${pad-8}" y="${y+4}" fill="#8B96AE" font-size="10" text-anchor="end">${Math.round(maxV*f)}</text>`;});
+  wk.forEach((w,i)=>{const x=pad+step*i+step/2;out+=`<text x="${x}" y="${H-8}" fill="${i===6?'#4ADE9E':'#8B96AE'}" font-size="11" text-anchor="middle" font-weight="700">${i===6?'Today':w.label}</text>`;});
+  series.forEach(s=>{let path='';
+    wk.forEach((w,i)=>{const v=w.d?s.get(w.d):0,x=pad+step*i+step/2,y=y0-(H-70)*Math.min(v,maxV)/maxV;path+=(i?'L':'M')+x+' '+y+' ';});
+    out+=`<path d="${path}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    wk.forEach((w,i)=>{const v=w.d?s.get(w.d):0,x=pad+step*i+step/2,y=y0-(H-70)*Math.min(v,maxV)/maxV;
+      out+=`<circle cx="${x}" cy="${y}" r="4" fill="${s.c}" stroke="#161F33" stroke-width="2"/>`;
+      if(showVal)out+=`<text x="${x}" y="${y-10}" fill="#EAF0FA" font-size="10" text-anchor="middle" font-weight="700">${v}</text>`;});});
+  $(id).innerHTML=out;
+}
+function renderTrends(){
+  lineChart('score-chart',[{c:'#4ADE9E',get:d=>scoreOf(d)}],100,true);
+  lineChart('multi-chart',[{c:'#8B7CF6',get:d=>d.sleep},{c:'#5B9DEF',get:d=>d.water},{c:'#F5B94B',get:d=>Math.round(d.ex/10)}],12,false);
+}
+
+/* ---------- init ---------- */
+$('datechip').textContent=$('datechip2').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+renderKnown();
+if(db.last&&db.users[db.last])login(db.users[db.last].name);
+else $('l-name').focus();
+</script>
+</body>
+</html>
